@@ -246,9 +246,9 @@ function App() {
                 <SkyScan key={selectedTarget.id} target={selectedTarget} />
 
                 <CameraScanner
-  key={selectedTarget.id}
-  targetId={selectedTarget.id}
-/>
+                  key={selectedTarget.id}
+                  targetId={selectedTarget.id}
+                />
 
 
                 <button

@@ -128,13 +128,21 @@ export default function CameraScanner({ targetId }) {
                 mode,
                 camera,
                 capturedAt: new Date().toISOString(),
+
                 orientation: orientation
                     ? {
                         beta: orientation.beta,
                         gamma: orientation.gamma,
-                        alpha: orientation.alpha ?? null
+                        alpha: orientation.alpha ?? null,
+                        compassHeading: orientation.compassHeading ?? null,
+                        compassAccuracy: orientation.compassAccuracy ?? null,
+                        headingReference: orientation.compassHeading != null
+                            ? 'magnetic'
+                            : null,
+                        absolute: orientation.absolute ?? false
                     }
                     : null
+
             })
         }, 'image/jpeg', 0.9)
     }
@@ -306,6 +314,23 @@ export default function CameraScanner({ targetId }) {
                     <p>
                         Roll: {captureMetadata.orientation?.gamma?.toFixed(1) ?? 'N/A'}°
                     </p>
+
+
+                    <p>
+                        Compass heading:{' '}
+                        {captureMetadata.orientation?.compassHeading != null
+                            ? `${captureMetadata.orientation.compassHeading.toFixed(1)}°`
+                            : 'Unavailable'}
+                    </p>
+
+                    <p>
+                        Compass accuracy:{' '}
+                        {captureMetadata.orientation?.compassAccuracy != null &&
+                            captureMetadata.orientation.compassAccuracy >= 0
+                            ? `±${captureMetadata.orientation.compassAccuracy.toFixed(1)}°`
+                            : 'Unavailable'}
+                    </p>
+
                     <small>
                         Sensor readings are uncalibrated. Compass direction
                         has not yet been verified.
@@ -375,6 +400,21 @@ export default function CameraScanner({ targetId }) {
                                 <small>
                                     Tilt: {scan.orientation?.beta?.toFixed(1) ?? 'N/A'}°
                                 </small>
+
+                                <p>
+                                    Heading:{' '}
+                                    {scan.orientation?.compassHeading != null
+                                        ? `${scan.orientation.compassHeading.toFixed(1)}°`
+                                        : 'Not recorded'}
+                                </p>
+
+                                <small>
+                                    {scan.orientation?.compassAccuracy != null &&
+                                        scan.orientation.compassAccuracy >= 0
+                                        ? `Compass accuracy: ±${scan.orientation.compassAccuracy.toFixed(1)}°`
+                                        : 'Compass accuracy unavailable'}
+                                </small>
+
                             </div>
                         </div>
                     ))}
