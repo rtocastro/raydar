@@ -835,3 +835,25 @@ footer {
 .absolute-diagnostic p {
   margin: 4px 0;
 }
+
+.scanner-stability-track {
+    position: absolute;
+    top: 65px;
+    left: 15%;
+    width: 70%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.scanner-stability-fill {
+    height: 100%;
+    background: #d9df65;
+    border-radius: 10px;
+    transition: width 0.15s linear;
+}
+
+.scanner-stability-fill.stable {
+    background: #2ecc88;
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import OrientationGuide from './OrientationGuide'
 import { saveScan, loadScans } from './photoStorage'
 import SavedScanImage from './SavedScanImage'
+import useHeadingStability from './useHeadingStability'
 
 
 export default function CameraScanner({ targetId }) {
@@ -167,6 +168,14 @@ export default function CameraScanner({ targetId }) {
     const bubbleX = Math.max(-40, Math.min(40, gammaError * 1.2))
     const bubbleY = Math.max(-40, Math.min(40, betaError * 1.2))
 
+    const { progress, isStable } = useHeadingStability(
+        orientation,
+        isAligned,
+        active,
+        mode,
+        camera
+    )
+
     return (
         <section className="camera-scanner">
             <h3>📷 Raydar Live Scanner</h3>
@@ -230,18 +239,41 @@ export default function CameraScanner({ targetId }) {
 
                 {active && (
                     <div className="camera-alignment-overlay">
+
                         <div className="camera-status">
                             {!orientation
                                 ? 'Enable motion sensors for alignment'
-                                : isAligned
-                                    ? '✓ Aligned — hold steady'
-                                    : 'Move your phone to center the bubble'}
+                                : !isAligned
+                                    ? 'Move your phone to center the bubble'
+                                    : !Number.isFinite(orientation.compassHeading)
+                                        ? 'Waiting for compass'
+                                        : !Number.isFinite(orientation.compassAccuracy) ||
+                                            orientation.compassAccuracy < 0 ||
+                                            orientation.compassAccuracy > 10
+                                            ? 'Checking compass accuracy'
+                                            : !isStable
+                                                ? 'Hold steady...'
+                                                : '✓ Ready to capture'}
                         </div>
+
+                        {isAligned && (
+                            <div className="scanner-stability-track">
+                                <div
+                                    className={`scanner-stability-fill ${isStable ? 'stable' : ''
+                                        }`}
+                                    style={{
+                                        width: `${progress * 100}%`
+                                    }}
+                                />
+                            </div>
+                        )}
+
+
 
                         {orientation && (
                             <div className="camera-crosshair">
                                 <div
-                                    className={`camera-bubble ${isAligned ? 'aligned' : ''}`}
+                                    className={`camera-bubble ${isStable ? 'aligned' : ''}`}
                                     style={{
                                         transform: `translate(${bubbleX}px, ${bubbleY}px)`
                                     }}
