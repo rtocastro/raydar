@@ -984,3 +984,25 @@ footer {
     border-radius: 12px;
     color: #18794e;
 }
+
+.camera-scanner .absolute-diagnostic,
+.camera-scanner .compass-diagnostic {
+    display: none;
+}
+
+.camera-scanner.show-diagnostics .absolute-diagnostic,
+.camera-scanner.show-diagnostics .compass-diagnostic {
+    display: block;
+}
+
+.camera-scanner .diagnostics-toggle {
+    display: block;
+    margin: 24px auto 0;
+    padding: 8px 12px;
+    background: transparent;
+    border: none;
+    color: #72877a;
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+}

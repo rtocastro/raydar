@@ -21,6 +21,7 @@ export default function CameraScanner({ targetId }) {
     const [savedScans, setSavedScans] = useState([])
     const [savingScan, setSavingScan] = useState(false)
     const [calibration, setCalibration] = useState(null)
+    const [showDiagnostics, setShowDiagnostics] = useState(false)
 
     useEffect(() => {
         return () => {
@@ -183,7 +184,8 @@ export default function CameraScanner({ targetId }) {
     )
 
     return (
-        <section className="camera-scanner">
+        <section className={`camera-scanner ${showDiagnostics ? 'show-diagnostics' : ''
+            }`}>
             <h3>📷 Raydar Live Scanner</h3>
 
             <p>
@@ -202,7 +204,10 @@ export default function CameraScanner({ targetId }) {
                 <CalibrationGuide
                     key={targetId}
                     orientation={orientation}
-                    onComplete={setCalibration}
+                    onComplete={(result) => {
+                        setCalibration(result)
+                        startCamera()
+                    }}
                 />
             ) : (
                 <div className="calibration-summary">
@@ -482,6 +487,16 @@ export default function CameraScanner({ targetId }) {
                     ))}
                 </div>
             )}
+
+            <button
+                type="button"
+                className="diagnostics-toggle"
+                onClick={() => setShowDiagnostics(previous => !previous)}
+            >
+                {showDiagnostics
+                    ? 'Hide sensor diagnostics'
+                    : 'Show sensor diagnostics'}
+            </button>
 
         </section>
     )
