@@ -248,6 +248,7 @@ function App() {
                 <CameraScanner
                   key={selectedTarget.id}
                   targetId={selectedTarget.id}
+                  location={location}
                 />
 
 

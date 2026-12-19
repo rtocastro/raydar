@@ -6,7 +6,10 @@ import useHeadingStability from './useHeadingStability'
 import CalibrationGuide from './CalibrationGuide'
 
 
-export default function CameraScanner({ targetId }) {
+export default function CameraScanner({
+    targetId,
+    location
+}) {
     const videoRef = useRef(null)
     const streamRef = useRef(null)
 
@@ -257,6 +260,18 @@ export default function CameraScanner({ targetId }) {
 
             <div className="compass-diagnostic">
                 <h4>🧭 Compass Diagnostic</h4>
+
+                <p>
+                    Location: {location?.name ?? 'Not selected'}
+                </p>
+
+                <p>
+                    Latitude: {location?.latitude?.toFixed(4) ?? 'N/A'}
+                </p>
+
+                <p>
+                    Longitude: {location?.longitude?.toFixed(4) ?? 'N/A'}
+                </p>
 
                 <p>
                     Compass heading:{' '}
