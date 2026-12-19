@@ -985,15 +985,15 @@ footer {
     color: #18794e;
 }
 
-.camera-scanner .absolute-diagnostic,
+/* .camera-scanner .absolute-diagnostic,
 .camera-scanner .compass-diagnostic {
     display: none;
-}
+} */
 
-.camera-scanner.show-diagnostics .absolute-diagnostic,
+/* .camera-scanner.show-diagnostics .absolute-diagnostic,
 .camera-scanner.show-diagnostics .compass-diagnostic {
     display: block;
-}
+} */
 
 .camera-scanner .diagnostics-toggle {
     display: block;
