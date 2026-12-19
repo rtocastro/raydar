@@ -3,6 +3,7 @@ import OrientationGuide from './OrientationGuide'
 import { saveScan, loadScans } from './photoStorage'
 import SavedScanImage from './SavedScanImage'
 import useHeadingStability from './useHeadingStability'
+import CalibrationGuide from './CalibrationGuide'
 
 
 export default function CameraScanner({ targetId }) {
@@ -19,6 +20,7 @@ export default function CameraScanner({ targetId }) {
     const [captureMetadata, setCaptureMetadata] = useState(null)
     const [savedScans, setSavedScans] = useState([])
     const [savingScan, setSavingScan] = useState(false)
+    const [calibration, setCalibration] = useState(null)
 
     useEffect(() => {
         return () => {
@@ -31,6 +33,10 @@ export default function CameraScanner({ targetId }) {
             if (capturedPhoto) URL.revokeObjectURL(capturedPhoto)
         }
     }, [capturedPhoto])
+
+    useEffect(() => {
+        setCalibration(null)
+    }, [targetId])
 
     useEffect(() => {
         let cancelled = false
@@ -190,6 +196,30 @@ export default function CameraScanner({ targetId }) {
                 onModeChange={setMode}
                 onOrientationChange={setOrientation}
             />
+
+
+            {!calibration ? (
+                <CalibrationGuide
+                    key={targetId}
+                    orientation={orientation}
+                    onComplete={setCalibration}
+                />
+            ) : (
+                <div className="calibration-summary">
+                    <strong>✓ Orientation check complete</strong>
+
+                    <button
+                        type="button"
+                        onClick={() => {
+                            stopCamera()
+                            setCalibration(null)
+                        }}
+                    >
+                        Recalibrate
+                    </button>
+                </div>
+            )}
+
 
 
             <div className="compass-diagnostic">

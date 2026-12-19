@@ -857,3 +857,130 @@ footer {
 .scanner-stability-fill.stable {
     background: #2ecc88;
 }
+
+
+.calibration-guide {
+    padding: 24px 16px;
+    margin: 20px 0;
+    background: #f4faf5;
+    border: 1px solid #c8dfcd;
+    border-radius: 20px;
+    text-align: center;
+}
+
+.calibration-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #54836a;
+}
+
+.calibration-guide h3 {
+    margin: 12px 0;
+    font-size: 24px;
+    color: #203a30;
+}
+
+.calibration-phone {
+    width: 108px;
+    height: 190px;
+    padding: 7px;
+    box-sizing: border-box;
+    margin: 24px auto;
+    background: #203a30;
+    border-radius: 20px;
+}
+
+.calibration-phone-screen {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background: #dceee0;
+    border-radius: 14px;
+}
+
+.calibration-level {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    border: 2px solid #18794e;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+
+.calibration-bubble {
+    width: 22px;
+    height: 22px;
+    background: #c7df65;
+    border: 2px solid #849b39;
+    border-radius: 50%;
+}
+
+.calibration-bubble.ready {
+    background: #2ecc88;
+    border-color: #18794e;
+    box-shadow: 0 0 12px #2ecc8870;
+}
+
+.calibration-checks {
+    max-width: 240px;
+    margin: 20px auto;
+    text-align: left;
+    color: #365c49;
+    font-size: 14px;
+}
+
+.calibration-checks p {
+    margin: 8px 0;
+}
+
+.calibration-progress {
+    height: 7px;
+    background: #d5e5d9;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.calibration-progress > div {
+    height: 100%;
+    background: #18794e;
+    transition: width 0.15s linear;
+}
+
+.calibration-status {
+    font-size: 14px;
+    font-weight: 600;
+    color: #18794e;
+}
+
+.calibration-continue {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: #18794e;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.calibration-continue:disabled {
+    background: #cbdad0;
+    color: #63766a;
+    cursor: not-allowed;
+}
+
+.calibration-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px;
+    margin: 16px 0;
+    background: #e1f2e5;
+    border-radius: 12px;
+    color: #18794e;
+}
