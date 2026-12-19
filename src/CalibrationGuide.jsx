@@ -3,7 +3,8 @@ import useHeadingStability from './useHeadingStability'
 
 export default function CalibrationGuide({
     orientation,
-    onComplete
+    onComplete,
+    onSkip
 }) {
     const hasMotion =
         Number.isFinite(orientation?.beta) &&
@@ -79,9 +80,8 @@ export default function CalibrationGuide({
                 <div className="calibration-phone-screen">
                     <div className="calibration-level">
                         <div
-                            className={`calibration-bubble ${
-                                ready ? 'ready' : ''
-                            }`}
+                            className={`calibration-bubble ${ready ? 'ready' : ''
+                                }`}
                             style={{
                                 transform:
                                     `translate(${bubbleX}px, ${bubbleY}px)`
@@ -135,6 +135,20 @@ export default function CalibrationGuide({
             >
                 Begin scanning →
             </button>
+
+            <button
+                type="button"
+                className="calibration-skip"
+                onClick={onSkip}
+            >
+                Continue without orientation check
+            </button>
+
+            <small className="calibration-skip-note">
+                You can still take photos, but their
+                geographic orientation will be unverified.
+            </small>
+
         </section>
     )
 }

@@ -137,6 +137,16 @@ export default function CameraScanner({ targetId }) {
                 camera,
                 capturedAt: new Date().toISOString(),
 
+                scanMethod: calibration?.method ?? 'manual',
+
+                orientationCheck: calibration?.method === 'guided'
+                    ? { ...calibration }
+                    : null,
+
+                headingStableAtCapture: isStable,
+
+                geographicallyVerified: false,
+
                 orientation: orientation
                     ? {
                         beta: orientation.beta,
@@ -201,17 +211,33 @@ export default function CameraScanner({ targetId }) {
 
 
             {!calibration ? (
+
                 <CalibrationGuide
                     key={targetId}
                     orientation={orientation}
                     onComplete={(result) => {
-                        setCalibration(result)
+                        setCalibration({
+                            ...result,
+                            method: 'guided'
+                        })
+                        startCamera()
+                    }}
+                    onSkip={() => {
+                        setCalibration({
+                            method: 'manual',
+                            checkedAt: null
+                        })
                         startCamera()
                     }}
                 />
+
             ) : (
                 <div className="calibration-summary">
-                    <strong>✓ Orientation check complete</strong>
+                    <strong>
+                        {calibration.method === 'manual'
+                            ? 'Manual scanning · Unverified'
+                            : '✓ Orientation check complete'}
+                    </strong>
 
                     <button
                         type="button"
@@ -220,7 +246,9 @@ export default function CameraScanner({ targetId }) {
                             setCalibration(null)
                         }}
                     >
-                        Recalibrate
+                        {calibration.method === 'manual'
+                            ? 'Check orientation'
+                            : 'Recalibrate'}
                     </button>
                 </div>
             )}
@@ -259,7 +287,10 @@ export default function CameraScanner({ targetId }) {
             </div>
 
 
-            <div className="camera-preview">
+            <div
+                className="camera-preview"
+                hidden={!calibration}
+            >
                 <video
                     ref={videoRef}
                     autoPlay
@@ -276,19 +307,21 @@ export default function CameraScanner({ targetId }) {
                     <div className="camera-alignment-overlay">
 
                         <div className="camera-status">
-                            {!orientation
-                                ? 'Enable motion sensors for alignment'
-                                : !isAligned
-                                    ? 'Move your phone to center the bubble'
-                                    : !Number.isFinite(orientation.compassHeading)
-                                        ? 'Waiting for compass'
-                                        : !Number.isFinite(orientation.compassAccuracy) ||
-                                            orientation.compassAccuracy < 0 ||
-                                            orientation.compassAccuracy > 10
-                                            ? 'Checking compass accuracy'
-                                            : !isStable
-                                                ? 'Hold steady...'
-                                                : '✓ Ready to capture'}
+                            {calibration?.method === 'manual'
+                                ? 'Manual capture · Unverified orientation'
+                                : !orientation
+                                    ? 'Enable motion sensors for alignment'
+                                    : !isAligned
+                                        ? 'Move your phone to center the bubble'
+                                        : !Number.isFinite(orientation.compassHeading)
+                                            ? 'Waiting for compass'
+                                            : !Number.isFinite(orientation.compassAccuracy) ||
+                                                orientation.compassAccuracy < 0 ||
+                                                orientation.compassAccuracy > 10
+                                                ? 'Checking compass accuracy'
+                                                : !isStable
+                                                    ? 'Hold steady...'
+                                                    : '✓ Ready to capture'}
                         </div>
 
                         {isAligned && (
@@ -332,7 +365,10 @@ export default function CameraScanner({ targetId }) {
                 )}
             </div>
 
-            <div className="camera-actions">
+            <div
+                className="camera-actions"
+                hidden={!calibration}
+            >
                 {!active ? (
                     <button onClick={() => startCamera()}>
                         Open camera
@@ -462,6 +498,16 @@ export default function CameraScanner({ targetId }) {
                                     {scan.camera === 'environment'
                                         ? 'Rear camera'
                                         : 'Front camera'}
+                                </p>
+
+                                <p className="scan-method-label">
+                                    {scan.scanMethod === 'guided'
+                                        ? 'Orientation-checked scan'
+                                        : scan.scanMethod === 'manual'
+                                            ? 'Manual scan'
+                                            : 'Legacy scan'}
+
+                                    {' · Unverified'}
                                 </p>
 
                                 <small>
