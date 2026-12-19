@@ -5,6 +5,11 @@ import SavedScanImage from './SavedScanImage'
 import useHeadingStability from './useHeadingStability'
 import CalibrationGuide from './CalibrationGuide'
 
+import {
+    getMagneticDeclination,
+    magneticToTrueHeading
+} from './magneticEngine'
+
 
 export default function CameraScanner({
     targetId,
@@ -172,8 +177,12 @@ export default function CameraScanner({
 
 
 
-    const targetBeta = mode === 'horizon' ? 90 : 0
+    const magneticDeclination = getMagneticDeclination(location)
 
+    const estimatedTrueHeading = magneticToTrueHeading(
+        orientation?.compassHeading,
+        magneticDeclination
+    )
     const betaError = orientation
         ? orientation.beta - targetBeta
         : 0
@@ -260,6 +269,24 @@ export default function CameraScanner({
 
             <div className="compass-diagnostic">
                 <h4>🧭 Compass Diagnostic</h4>
+
+                <p>
+                    Magnetic declination:{' '}
+                    {magneticDeclination !== null
+                        ? `${magneticDeclination.toFixed(2)}°`
+                        : 'Unavailable'}
+                </p>
+
+                <p>
+                    Estimated true heading:{' '}
+                    {estimatedTrueHeading !== null
+                        ? `${estimatedTrueHeading.toFixed(2)}°`
+                        : 'Unavailable'}
+                </p>
+
+                <small>
+                    Experimental WMM2025 heading correction.
+                </small>
 
                 <p>
                     Location: {location?.name ?? 'Not selected'}
