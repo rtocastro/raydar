@@ -177,7 +177,10 @@ export default function CameraScanner({
 
 
 
-    const magneticDeclination = getMagneticDeclination(location)
+    const magneticDeclination = useMemo(
+        () => getMagneticDeclination(location),
+        [location]
+    )
 
     const estimatedTrueHeading = magneticToTrueHeading(
         orientation?.compassHeading,
@@ -272,6 +275,19 @@ export default function CameraScanner({
 
             <div className="compass-diagnostic">
                 <h4>🧭 Compass Diagnostic</h4>
+
+                <p>
+                    Screen orientation angle:{' '}
+                    {window.screen.orientation?.angle
+                        ?? window.orientation
+                        ?? 'Unavailable'}°
+                </p>
+
+                <p>
+                    Screen orientation type:{' '}
+                    {window.screen.orientation?.type
+                        ?? 'Unavailable'}
+                </p>
 
                 <p>
                     Magnetic declination:{' '}
