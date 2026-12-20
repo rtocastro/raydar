@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useMemo } from 'react'
 import OrientationGuide from './OrientationGuide'
 import { saveScan, loadScans } from './photoStorage'
 import SavedScanImage from './SavedScanImage'
@@ -183,6 +183,9 @@ export default function CameraScanner({
         orientation?.compassHeading,
         magneticDeclination
     )
+
+    const targetBeta = mode === 'horizon' ? 90 : 0
+
     const betaError = orientation
         ? orientation.beta - targetBeta
         : 0

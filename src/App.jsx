@@ -238,15 +238,18 @@ function App() {
                 )}
 
                 <SunlightTimeline
-                  key={selectedTarget.id}
+                  key={`timeline-${selectedTarget.id}`}
                   targetName={selectedTarget.name}
                   location={location}
                 />
 
-                <SkyScan key={selectedTarget.id} target={selectedTarget} />
+                <SkyScan
+                  key={`sky-${selectedTarget.id}`}
+                  target={selectedTarget}
+                />
 
                 <CameraScanner
-                  key={selectedTarget.id}
+                  key={`scanner-${selectedTarget.id}`}
                   targetId={selectedTarget.id}
                   location={location}
                 />
