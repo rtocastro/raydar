@@ -10,6 +10,11 @@ import {
     magneticToTrueHeading
 } from './magneticEngine'
 
+import {
+    getScreenOrientationAngle,
+    getScreenRelativeHeading
+} from './screenOrientation'
+
 
 export default function CameraScanner({
     targetId,
