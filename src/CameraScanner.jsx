@@ -308,6 +308,14 @@ export default function CameraScanner({
                         : 'Unavailable'}
                 </p>
 
+                <p>
+                    Screen-relative heading:{' '}
+                    {getScreenRelativeHeading(
+                        estimatedTrueHeading,
+                        getScreenOrientationAngle()
+                    )?.toFixed(2) ?? 'Unavailable'}°
+                </p>
+
                 <small>
                     Experimental WMM2025 heading correction.
                 </small>
@@ -351,6 +359,8 @@ export default function CameraScanner({
                     }
                 </p>
             </div>
+
+
 
 
             <div
