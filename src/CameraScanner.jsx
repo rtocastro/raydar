@@ -4,6 +4,7 @@ import { saveScan, loadScans } from './photoStorage'
 import SavedScanImage from './SavedScanImage'
 import useHeadingStability from './useHeadingStability'
 import CalibrationGuide from './CalibrationGuide'
+import { getCameraElevation } from './cameraGeometry'
 
 import {
     getMagneticDeclination,
@@ -216,6 +217,14 @@ export default function CameraScanner({
         camera
     )
 
+    const cameraElevation = orientation
+        ? getCameraElevation(
+            orientation.beta,
+            orientation.gamma,
+            camera
+        )
+        : null
+
     return (
         <section className={`camera-scanner ${showDiagnostics ? 'show-diagnostics' : ''
             }`}>
@@ -314,6 +323,14 @@ export default function CameraScanner({
                         estimatedTrueHeading,
                         getScreenOrientationAngle()
                     )?.toFixed(2) ?? 'Unavailable'}°
+                </p>
+
+                <p>
+                    Camera elevation: {
+                        cameraElevation !== null
+                            ? `${cameraElevation.toFixed(2)}°`
+                            : 'Unavailable'
+                    }
                 </p>
 
                 <small>
