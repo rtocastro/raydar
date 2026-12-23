@@ -29,3 +29,40 @@ export function getCameraElevation(
 
     return Math.asin(clamped) * RAD_TO_DEG
 }
+
+export function normalizeDegrees(degrees) {
+    return ((degrees % 360) + 360) % 360
+}
+
+export function getCameraDirectionVector(
+    alpha,
+    beta,
+    gamma,
+    camera = 'environment'
+) {
+    if (![alpha, beta, gamma].every(Number.isFinite)) {
+        return null
+    }
+
+    const a = alpha * Math.PI / 180
+    const b = beta * Math.PI / 180
+    const g = gamma * Math.PI / 180
+
+    const direction = camera === 'user' ? 1 : -1
+
+    return {
+        x: direction * (
+            Math.cos(a) * Math.sin(g) +
+            Math.sin(a) * Math.sin(b) * Math.cos(g)
+        ),
+
+        y: direction * (
+            Math.sin(a) * Math.sin(g) -
+            Math.cos(a) * Math.sin(b) * Math.cos(g)
+        ),
+
+        z: direction * (
+            Math.cos(b) * Math.cos(g)
+        )
+    }
+}
