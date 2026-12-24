@@ -4,7 +4,16 @@ import { saveScan, loadScans } from './photoStorage'
 import SavedScanImage from './SavedScanImage'
 import useHeadingStability from './useHeadingStability'
 import CalibrationGuide from './CalibrationGuide'
-import { getCameraElevation } from './cameraGeometry'
+import {
+    getCameraElevation,
+    getCameraDirectionVector
+} from './cameraGeometry'
+
+import {
+    rotateVectorToGeographic,
+    getGeographicAngles
+} from './geographicDirection'
+
 import { getNorthOffset } from './northReference'
 
 import {
@@ -226,6 +235,24 @@ export default function CameraScanner({
         )
         : null
 
+    const cameraDirectionVector = orientation
+        ? getCameraDirectionVector(
+            orientation.alpha,
+            orientation.beta,
+            orientation.gamma,
+            camera
+        )
+        : null
+
+    const geographicVector = rotateVectorToGeographic(
+        cameraDirectionVector,
+        calibration?.northOffset
+    )
+
+    const geographicAngles = getGeographicAngles(
+        geographicVector
+    )
+
     return (
         <section className={`camera-scanner ${showDiagnostics ? 'show-diagnostics' : ''
             }`}>
@@ -347,6 +374,20 @@ export default function CameraScanner({
                     {Number.isFinite(calibration?.northOffset)
                         ? `${calibration.northOffset.toFixed(2)}°`
                         : 'Not established'}
+                </p>
+
+                <p>
+                    Camera azimuth:{' '}
+                    {Number.isFinite(geographicAngles?.azimuth)
+                        ? `${geographicAngles.azimuth.toFixed(2)}°`
+                        : 'Unavailable'}
+                </p>
+
+                <p>
+                    Geographic elevation:{' '}
+                    {Number.isFinite(geographicAngles?.elevation)
+                        ? `${geographicAngles.elevation.toFixed(2)}°`
+                        : 'Unavailable'}
                 </p>
 
                 <small>
