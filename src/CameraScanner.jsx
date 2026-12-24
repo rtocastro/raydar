@@ -5,6 +5,7 @@ import SavedScanImage from './SavedScanImage'
 import useHeadingStability from './useHeadingStability'
 import CalibrationGuide from './CalibrationGuide'
 import { getCameraElevation } from './cameraGeometry'
+import { getNorthOffset } from './northReference'
 
 import {
     getMagneticDeclination,
@@ -248,10 +249,19 @@ export default function CameraScanner({
                     key={targetId}
                     orientation={orientation}
                     onComplete={(result) => {
+                        const northOffset = getNorthOffset(
+                            orientation?.alpha ?? null,
+                            estimatedTrueHeading
+                        )
+
                         setCalibration({
                             ...result,
-                            method: 'guided'
+                            method: 'guided',
+                            referenceAlpha: orientation?.alpha ?? null,
+                            referenceTrueHeading: estimatedTrueHeading,
+                            northOffset
                         })
+
                         startCamera()
                     }}
                     onSkip={() => {
@@ -331,6 +341,12 @@ export default function CameraScanner({
                             ? `${cameraElevation.toFixed(2)}°`
                             : 'Unavailable'
                     }
+                </p>
+                <p>
+                    North reference offset:{' '}
+                    {Number.isFinite(calibration?.northOffset)
+                        ? `${calibration.northOffset.toFixed(2)}°`
+                        : 'Not established'}
                 </p>
 
                 <small>
