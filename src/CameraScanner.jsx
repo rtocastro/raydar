@@ -34,6 +34,8 @@ export default function CameraScanner({
     const videoRef = useRef(null)
     const streamRef = useRef(null)
 
+    const cameraSessionRef = useRef(0)
+
 
     const [camera, setCamera] = useState('environment')
     const [active, setActive] = useState(false)
@@ -45,6 +47,7 @@ export default function CameraScanner({
     const [savedScans, setSavedScans] = useState([])
     const [savingScan, setSavingScan] = useState(false)
     const [calibration, setCalibration] = useState(null)
+    const [orientationInterrupted, setOrientationInterrupted] = useState(false)
     const [showDiagnostics, setShowDiagnostics] = useState(false)
 
     useEffect(() => {
@@ -82,8 +85,45 @@ export default function CameraScanner({
         }
     }, [targetId])
 
+    useEffect(() => {
+        function handleVisibilityChange() {
+            if (document.visibilityState === 'hidden') {
+                cameraSessionRef.current += 1
+
+                streamRef.current?.getTracks().forEach(
+                    track => track.stop()
+                )
+
+                streamRef.current = null
+
+                if (videoRef.current) {
+                    videoRef.current.srcObject = null
+                }
+
+                setActive(false)
+                setCalibration(null)
+                setOrientation(null)
+                setOrientationInterrupted(true)
+            }
+        }
+
+        document.addEventListener(
+            'visibilitychange',
+            handleVisibilityChange
+        )
+
+        return () => {
+            document.removeEventListener(
+                'visibilitychange',
+                handleVisibilityChange
+            )
+        }
+    }, [])
+
     async function startCamera(facingMode = camera) {
         setError('')
+
+        const sessionId = ++cameraSessionRef.current
 
         streamRef.current?.getTracks().forEach(track => track.stop())
         streamRef.current = null
@@ -104,11 +144,24 @@ export default function CameraScanner({
                 }
             })
 
+            if (
+                sessionId !== cameraSessionRef.current ||
+                document.visibilityState === 'hidden'
+            ) {
+                stream.getTracks().forEach(track => track.stop())
+                return
+            }
+
             streamRef.current = stream
 
             if (videoRef.current) {
                 videoRef.current.srcObject = stream
                 await videoRef.current.play()
+            }
+
+            if (sessionId !== cameraSessionRef.current) {
+                stream.getTracks().forEach(track => track.stop())
+                return
             }
 
             setActive(true)
@@ -119,6 +172,7 @@ export default function CameraScanner({
     }
 
     function stopCamera() {
+        cameraSessionRef.current += 1
         streamRef.current?.getTracks().forEach(track => track.stop())
         streamRef.current = null
 
@@ -269,6 +323,13 @@ export default function CameraScanner({
                 onOrientationChange={setOrientation}
             />
 
+            {orientationInterrupted && !calibration && (
+                <p role="status" className="orientation-warning">
+                    Your scanning session was interrupted.
+                    Please complete a new orientation check
+                    to restore your geographic reference.
+                </p>
+            )}
 
             {!calibration ? (
 
@@ -276,6 +337,7 @@ export default function CameraScanner({
                     key={targetId}
                     orientation={orientation}
                     onComplete={(result) => {
+                        setOrientationInterrupted(false)
                         const northOffset = getNorthOffset(
                             orientation?.alpha ?? null,
                             estimatedTrueHeading
@@ -292,6 +354,7 @@ export default function CameraScanner({
                         startCamera()
                     }}
                     onSkip={() => {
+                        setOrientationInterrupted(false)
                         setCalibration({
                             method: 'manual',
                             checkedAt: null
