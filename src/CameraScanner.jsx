@@ -203,6 +203,22 @@ export default function CameraScanner({
 
         context.drawImage(video, 0, 0)
 
+        const capturedAt = new Date().toISOString()
+
+        const geographicPose = {
+            azimuth: geographicAngles?.azimuth ?? null,
+            elevation: geographicAngles?.elevation ?? null,
+            directionVector: geographicVector
+                ? { ...geographicVector }
+                : null,
+            northOffset: calibration?.northOffset ?? null,
+            magneticDeclination: magneticDeclination ?? null,
+            estimatedTrueHeading: estimatedTrueHeading ?? null,
+            reference: Number.isFinite(calibration?.northOffset)
+                ? 'estimated-true-north'
+                : null
+        }
+
         canvas.toBlob(blob => {
             if (!blob) return
 
@@ -213,8 +229,8 @@ export default function CameraScanner({
                 targetId,
                 mode,
                 camera,
-                capturedAt: new Date().toISOString(),
-
+                capturedAt,
+                geographicPose,
                 scanMethod: calibration?.method ?? 'manual',
 
                 orientationCheck: calibration?.method === 'guided'
@@ -622,6 +638,17 @@ export default function CameraScanner({
             {captureMetadata && (
                 <div className="capture-metadata">
                     <h4>Capture details</h4>
+                    <p>
+                        Camera azimuth:{' '}
+                        {captureMetadata.geographicPose?.azimuth?.toFixed(2)
+                            ?? 'Unavailable'}°
+                    </p>
+
+                    <p>
+                        Geographic elevation:{' '}
+                        {captureMetadata.geographicPose?.elevation?.toFixed(2)
+                            ?? 'Unavailable'}°
+                    </p>
                     <p>Mode: {captureMetadata.mode}</p>
                     <p>Camera: {captureMetadata.camera}</p>
                     <p>
