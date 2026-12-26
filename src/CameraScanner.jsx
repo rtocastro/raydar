@@ -205,6 +205,27 @@ export default function CameraScanner({
 
         const capturedAt = new Date().toISOString()
 
+        const videoTrack = streamRef.current?.getVideoTracks()[0]
+        const trackSettings = videoTrack?.getSettings?.() ?? {}
+
+        const cameraIntrinsics = {
+            imageWidth: canvas.width,
+            imageHeight: canvas.height,
+            aspectRatio: canvas.width / canvas.height,
+
+            streamWidth: trackSettings.width ?? null,
+            streamHeight: trackSettings.height ?? null,
+            streamAspectRatio: trackSettings.aspectRatio ?? null,
+
+            facingMode: trackSettings.facingMode ?? camera,
+            frameRate: trackSettings.frameRate ?? null,
+            zoom: trackSettings.zoom ?? null,
+
+            horizontalFov: null,
+            verticalFov: null,
+            fovCalibrated: false
+        }
+
         const geographicPose = {
             azimuth: geographicAngles?.azimuth ?? null,
             elevation: geographicAngles?.elevation ?? null,
@@ -231,6 +252,7 @@ export default function CameraScanner({
                 camera,
                 capturedAt,
                 geographicPose,
+                cameraIntrinsics,
                 scanMethod: calibration?.method ?? 'manual',
 
                 orientationCheck: calibration?.method === 'guided'
@@ -638,6 +660,36 @@ export default function CameraScanner({
             {captureMetadata && (
                 <div className="capture-metadata">
                     <h4>Capture details</h4>
+                    {captureMetadata.cameraIntrinsics && (
+                        <div className="camera-intrinsics">
+                            <p>
+                                Resolution:{' '}
+                                {captureMetadata.cameraIntrinsics.imageWidth}
+                                {' × '}
+                                {captureMetadata.cameraIntrinsics.imageHeight}
+                            </p>
+
+                            <p>
+                                Aspect ratio:{' '}
+                                {captureMetadata.cameraIntrinsics.aspectRatio.toFixed(3)}
+                            </p>
+
+                            <p>
+                                Frame rate:{' '}
+                                {captureMetadata.cameraIntrinsics.frameRate ?? 'Unavailable'}
+                            </p>
+
+                            <p>
+                                Zoom:{' '}
+                                {captureMetadata.cameraIntrinsics.zoom ?? 'Unavailable'}
+                            </p>
+
+                            <small>
+                                Field of view: Not calibrated
+                            </small>
+                        </div>
+                    )}
+
                     <p>
                         Camera azimuth:{' '}
                         {captureMetadata.geographicPose?.azimuth?.toFixed(2)
