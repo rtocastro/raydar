@@ -754,6 +754,28 @@ export default function CameraScanner({
                                     Tilt: {scan.orientation?.beta?.toFixed(1) ?? 'N/A'}°
                                 </small>
 
+                                {scan.geographicPose && (
+                                    <div className="saved-geographic-pose">
+                                        <p>
+                                            Azimuth:{' '}
+                                            {Number.isFinite(scan.geographicPose.azimuth)
+                                                ? `${scan.geographicPose.azimuth.toFixed(2)}°`
+                                                : 'Unavailable'}
+                                        </p>
+
+                                        <p>
+                                            Elevation:{' '}
+                                            {Number.isFinite(scan.geographicPose.elevation)
+                                                ? `${scan.geographicPose.elevation.toFixed(2)}°`
+                                                : 'Unavailable'}
+                                        </p>
+
+                                        <small>
+                                            Geographic estimate · Unverified
+                                        </small>
+                                    </div>
+                                )}
+
                                 <p>
                                     Heading:{' '}
                                     {scan.orientation?.compassHeading != null
