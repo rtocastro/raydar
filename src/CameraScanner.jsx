@@ -4,6 +4,7 @@ import { saveScan, loadScans } from './photoStorage'
 import SavedScanImage from './SavedScanImage'
 import useHeadingStability from './useHeadingStability'
 import CalibrationGuide from './CalibrationGuide'
+import { getCameraProfile } from './cameraProfiles'
 import {
     getCameraElevation,
     getCameraDirectionVector
@@ -208,6 +209,14 @@ export default function CameraScanner({
         const videoTrack = streamRef.current?.getVideoTracks()[0]
         const trackSettings = videoTrack?.getSettings?.() ?? {}
 
+        const cameraProfile = getCameraProfile({
+            camera: trackSettings.facingMode ?? camera,
+            width: canvas.width,
+            height: canvas.height,
+            zoom: trackSettings.zoom,
+            useExperimentalProfile: import.meta.env.VITE_EXPERIMENTAL_CAMERA_PROFILES === 'true'
+        })
+
         const cameraIntrinsics = {
             imageWidth: canvas.width,
             imageHeight: canvas.height,
@@ -221,9 +230,13 @@ export default function CameraScanner({
             frameRate: trackSettings.frameRate ?? null,
             zoom: trackSettings.zoom ?? null,
 
-            horizontalFov: null,
-            verticalFov: null,
-            fovCalibrated: false
+            horizontalFov: cameraProfile?.horizontalFov ?? null,
+            verticalFov: cameraProfile?.verticalFov ?? null,
+            diagonalFov: cameraProfile?.diagonalFov ?? null,
+
+            profileName: cameraProfile?.name ?? null,
+            fovStatus: cameraProfile?.status ?? 'uncalibrated',
+            fovCalibrated: cameraProfile?.calibrated ?? false
         }
 
         const geographicPose = {
@@ -684,9 +697,38 @@ export default function CameraScanner({
                                 {captureMetadata.cameraIntrinsics.zoom ?? 'Unavailable'}
                             </p>
 
-                            <small>
-                                Field of view: Not calibrated
-                            </small>
+
+                            {captureMetadata.cameraIntrinsics.fovStatus === 'experimental' ? (
+                                <div className="camera-fov-details">
+                                    <strong>
+                                        {captureMetadata.cameraIntrinsics.profileName}
+                                    </strong>
+
+                                    <p>
+                                        Horizontal FOV:{' '}
+                                        {captureMetadata.cameraIntrinsics.horizontalFov.toFixed(2)}°
+                                    </p>
+
+                                    <p>
+                                        Vertical FOV:{' '}
+                                        {captureMetadata.cameraIntrinsics.verticalFov.toFixed(2)}°
+                                    </p>
+
+                                    <p>
+                                        Diagonal FOV:{' '}
+                                        {captureMetadata.cameraIntrinsics.diagonalFov.toFixed(2)}°
+                                    </p>
+
+                                    <small>
+                                        Experimental optical estimate · Unverified
+                                    </small>
+                                </div>
+                            ) : (
+                                <small>
+                                    Field of view: Not calibrated
+                                </small>
+                            )}
+
                         </div>
                     )}
 
@@ -805,6 +847,31 @@ export default function CameraScanner({
                                 <small>
                                     Tilt: {scan.orientation?.beta?.toFixed(1) ?? 'N/A'}°
                                 </small>
+
+
+                                {scan.cameraIntrinsics?.fovStatus === 'experimental' && (
+                                    <div className="saved-camera-fov">
+                                        <p>
+                                            Horizontal FOV:{' '}
+                                            {scan.cameraIntrinsics.horizontalFov.toFixed(2)}°
+                                        </p>
+
+                                        <p>
+                                            Vertical FOV:{' '}
+                                            {scan.cameraIntrinsics.verticalFov.toFixed(2)}°
+                                        </p>
+
+                                        <p>
+                                            Diagonal FOV:{' '}
+                                            {scan.cameraIntrinsics.diagonalFov.toFixed(2)}°
+                                        </p>
+
+                                        <small>
+                                            Experimental optics · Unverified
+                                        </small>
+                                    </div>
+                                )}
+
 
                                 {scan.geographicPose && (
                                     <div className="saved-geographic-pose">
