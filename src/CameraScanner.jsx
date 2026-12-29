@@ -206,6 +206,14 @@ export default function CameraScanner({
 
         const capturedAt = new Date().toISOString()
 
+        const imageOrientationMetadata = {
+            screenAngle: getScreenOrientationAngle(),
+            screenType: window.screen.orientation?.type ?? null,
+            imageWidth: canvas.width,
+            imageHeight: canvas.height,
+            imageRotationVerified: false
+        }
+
         const videoTrack = streamRef.current?.getVideoTracks()[0]
         const trackSettings = videoTrack?.getSettings?.() ?? {}
 
@@ -266,6 +274,7 @@ export default function CameraScanner({
                 capturedAt,
                 geographicPose,
                 cameraIntrinsics,
+                imageOrientation: imageOrientationMetadata,
                 scanMethod: calibration?.method ?? 'manual',
 
                 orientationCheck: calibration?.method === 'guided'
@@ -673,6 +682,36 @@ export default function CameraScanner({
             {captureMetadata && (
                 <div className="capture-metadata">
                     <h4>Capture details</h4>
+
+                    {captureMetadata.imageOrientation && (
+                        <div className="image-orientation-details">
+                            <p>
+                                Captured screen angle:{' '}
+                                {captureMetadata.imageOrientation.screenAngle != null
+                                    ? `${captureMetadata.imageOrientation.screenAngle}°`
+                                    : 'Unavailable'}
+                            </p>
+
+                            <p>
+                                Captured screen type:{' '}
+                                {captureMetadata.imageOrientation.screenType
+                                    ?? 'Unavailable'}
+                            </p>
+
+                            <p>
+                                Image orientation:{' '}
+                                {captureMetadata.imageOrientation.imageWidth >
+                                    captureMetadata.imageOrientation.imageHeight
+                                    ? 'Landscape'
+                                    : 'Portrait'}
+                            </p>
+
+                            <small>
+                                Image rotation mapping · Unverified
+                            </small>
+                        </div>
+                    )}
+
                     {captureMetadata.cameraIntrinsics && (
                         <div className="camera-intrinsics">
                             <p>

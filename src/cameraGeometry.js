@@ -66,3 +66,66 @@ export function getCameraDirectionVector(
         )
     }
 }
+
+
+export function getCameraOrientationBasis(
+    alpha,
+    beta,
+    gamma,
+    camera = 'environment'
+) {
+    if (![alpha, beta, gamma].every(Number.isFinite)) {
+        return null
+    }
+
+    if (!['environment', 'user'].includes(camera)) {
+        return null
+    }
+
+    const a = alpha * DEG_TO_RAD
+    const b = beta * DEG_TO_RAD
+    const g = gamma * DEG_TO_RAD
+
+    const ca = Math.cos(a)
+    const sa = Math.sin(a)
+    const cb = Math.cos(b)
+    const sb = Math.sin(b)
+    const cg = Math.cos(g)
+    const sg = Math.sin(g)
+
+    const forward = getCameraDirectionVector(
+        alpha,
+        beta,
+        gamma,
+        camera
+    )
+
+    const up = {
+        x: -sa * cb,
+        y: ca * cb,
+        z: sb
+    }
+
+    const rightDirection =
+        camera === 'user' ? -1 : 1
+
+    const right = {
+        x: rightDirection * (
+            ca * cg - sa * sb * sg
+        ),
+
+        y: rightDirection * (
+            sa * cg + ca * sb * sg
+        ),
+
+        z: rightDirection * (
+            -cb * sg
+        )
+    }
+
+    return {
+        forward,
+        up,
+        right
+    }
+}
