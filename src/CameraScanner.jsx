@@ -5,6 +5,7 @@ import SavedScanImage from './SavedScanImage'
 import useHeadingStability from './useHeadingStability'
 import CalibrationGuide from './CalibrationGuide'
 import { getCameraProfile } from './cameraProfiles'
+import { getImageFootprint } from './imageFootprint'
 import {
     getCameraElevation,
     getCameraDirectionVector,
@@ -300,6 +301,14 @@ export default function CameraScanner({
             fovCalibrated: cameraProfile?.calibrated ?? false
         }
 
+
+        const imageFootprint = getImageFootprint({
+            basis: geographicImageBasis,
+            horizontalFov: cameraIntrinsics.horizontalFov,
+            verticalFov: cameraIntrinsics.verticalFov
+        })
+
+
         const geographicPose = {
             azimuth: geographicAngles?.azimuth ?? null,
             elevation: geographicAngles?.elevation ?? null,
@@ -327,6 +336,12 @@ export default function CameraScanner({
                 capturedAt,
                 geographicPose,
                 cameraIntrinsics,
+
+                imageFootprint,
+                imageFootprintStatus: imageFootprint
+                    ? 'experimental'
+                    : 'unavailable',
+                imageFootprintVerified: false,
 
                 imageOrientation: {
                     ...imageOrientationMetadata,
@@ -809,6 +824,40 @@ export default function CameraScanner({
             {captureMetadata && (
                 <div className="capture-metadata">
                     <h4>Capture details</h4>
+
+
+                    {captureMetadata.imageFootprint && (
+                        <div className="image-footprint-details">
+                            <h4>Geographic image footprint</h4>
+
+                            {Object.entries(
+                                captureMetadata.imageFootprint
+                            ).map(([name, point]) => (
+                                <div key={name}>
+                                    <strong>{name}</strong>
+
+                                    <p>
+                                        Azimuth:{' '}
+                                        {Number.isFinite(point.azimuth)
+                                            ? `${point.azimuth.toFixed(2)}°`
+                                            : 'Undefined'}
+                                    </p>
+
+                                    <p>
+                                        Elevation:{' '}
+                                        {Number.isFinite(point.elevation)
+                                            ? `${point.elevation.toFixed(2)}°`
+                                            : 'Unavailable'}
+                                    </p>
+                                </div>
+                            ))}
+
+                            <small>
+                                Experimental projection · Unverified
+                            </small>
+                        </div>
+                    )}
+
 
                     {captureMetadata.imageOrientation && (
                         <div className="image-orientation-details">
