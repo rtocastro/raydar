@@ -7,8 +7,15 @@ import CalibrationGuide from './CalibrationGuide'
 import { getCameraProfile } from './cameraProfiles'
 import {
     getCameraElevation,
-    getCameraDirectionVector
+    getCameraDirectionVector,
+    getCameraOrientationBasis
 } from './cameraGeometry'
+
+import {
+    getGeographicOrientationBasis
+} from './geographicOrientation'
+
+import { getCameraRoll } from './cameraRoll'
 
 import {
     rotateVectorToGeographic,
@@ -367,6 +374,29 @@ export default function CameraScanner({
         geographicVector
     )
 
+
+    const nativeCameraBasis = orientation
+        ? getCameraOrientationBasis(
+            orientation.alpha,
+            orientation.beta,
+            orientation.gamma,
+            camera
+        )
+        : null
+
+    const geographicCameraBasis =
+        getGeographicOrientationBasis(
+            nativeCameraBasis,
+            calibration?.northOffset
+        )
+
+    const nativeCameraRoll =
+        getCameraRoll(nativeCameraBasis)
+
+    const geographicCameraRoll =
+        getCameraRoll(geographicCameraBasis)
+
+
     return (
         <section className={`camera-scanner ${showDiagnostics ? 'show-diagnostics' : ''
             }`}>
@@ -511,6 +541,41 @@ export default function CameraScanner({
                     {Number.isFinite(geographicAngles?.elevation)
                         ? `${geographicAngles.elevation.toFixed(2)}°`
                         : 'Unavailable'}
+
+
+                    <p>
+                        Native camera basis:{' '}
+                        {nativeCameraBasis
+                            ? 'Available'
+                            : 'Unavailable'}
+                    </p>
+
+                    <p>
+                        Geographic camera basis:{' '}
+                        {geographicCameraBasis
+                            ? 'Available'
+                            : 'Unavailable'}
+                    </p>
+
+                    <p>
+                        Native camera roll:{' '}
+                        {Number.isFinite(nativeCameraRoll)
+                            ? `${nativeCameraRoll.toFixed(2)}°`
+                            : 'Unavailable'}
+                    </p>
+
+                    <p>
+                        Geographic native-axis roll:{' '}
+                        {Number.isFinite(geographicCameraRoll)
+                            ? `${geographicCameraRoll.toFixed(2)}°`
+                            : 'Unavailable'}
+                    </p>
+
+                    <small>
+                        Native-axis roll only.
+                        Browser image rotation correction pending.
+                    </small>
+
                 </p>
 
                 <small>
