@@ -334,6 +334,9 @@ export default function CameraScanner({
                     nativeRoll: getCameraRoll(capturedNativeBasis),
                     correctedRoll: correctedImageRoll,
                     geographicRoll: geographicImageRoll,
+                    nativeBasis: capturedNativeBasis,
+                    correctedBasis: correctedImageBasis,
+                    geographicBasis: geographicImageBasis,
                     rotationStatus:
                         Number.isFinite(imageRotationCorrection)
                             ? 'experimental'
@@ -1052,6 +1055,27 @@ export default function CameraScanner({
                                     Tilt: {scan.orientation?.beta?.toFixed(1) ?? 'N/A'}°
                                 </small>
 
+                                {scan.imageOrientation && (
+                                    <div className="saved-image-orientation">
+                                        <p>
+                                            Photographic roll:{' '}
+                                            {Number.isFinite(scan.imageOrientation.geographicRoll)
+                                                ? `${scan.imageOrientation.geographicRoll.toFixed(2)}°`
+                                                : 'Unavailable'}
+                                        </p>
+
+                                        <p>
+                                            Geographic image basis:{' '}
+                                            {scan.imageOrientation.geographicBasis
+                                                ? 'Available'
+                                                : 'Not recorded'}
+                                        </p>
+
+                                        <small>
+                                            Experimental orientation · Unverified
+                                        </small>
+                                    </div>
+                                )}
 
                                 {scan.cameraIntrinsics?.fovStatus === 'experimental' && (
                                     <div className="saved-camera-fov">
