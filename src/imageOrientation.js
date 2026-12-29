@@ -43,3 +43,55 @@ export function rotateImageBasis(
         }
     }
 }
+
+
+export function getExperimentalImageRotation({
+    camera,
+    screenAngle,
+    imageWidth,
+    imageHeight,
+    useExperimentalMapping = false
+} = {}) {
+
+    if (!useExperimentalMapping) {
+        return null
+    }
+
+    if (!['environment', 'user'].includes(camera)) {
+        return null
+    }
+
+    if (
+        !Number.isFinite(screenAngle) ||
+        !Number.isFinite(imageWidth) ||
+        !Number.isFinite(imageHeight) ||
+        imageWidth <= 0 ||
+        imageHeight <= 0
+    ) {
+        return null
+    }
+
+    const angle =
+        ((screenAngle % 360) + 360) % 360
+
+    const isPortrait = imageHeight > imageWidth
+    const isLandscape = imageWidth > imageHeight
+
+    if (angle === 0 && isPortrait) {
+        return 0
+    }
+
+    if (
+        (angle === 90 || angle === 270) &&
+        isLandscape
+    ) {
+        const rotation = camera === 'environment'
+            ? angle
+            : -angle
+
+        return ((rotation % 360) + 360) % 360
+    }
+
+    return null
+}
+

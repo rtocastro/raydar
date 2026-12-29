@@ -18,6 +18,11 @@ import {
 import { getCameraRoll } from './cameraRoll'
 
 import {
+    getExperimentalImageRotation,
+    rotateImageBasis
+} from './imageOrientation'
+
+import {
     rotateVectorToGeographic,
     getGeographicAngles
 } from './geographicDirection'
@@ -224,6 +229,47 @@ export default function CameraScanner({
         const videoTrack = streamRef.current?.getVideoTracks()[0]
         const trackSettings = videoTrack?.getSettings?.() ?? {}
 
+
+        const imageRotationCorrection =
+            getExperimentalImageRotation({
+                camera: trackSettings.facingMode ?? camera,
+                screenAngle: imageOrientationMetadata.screenAngle,
+                imageWidth: canvas.width,
+                imageHeight: canvas.height,
+                useExperimentalMapping:
+                    import.meta.env.VITE_EXPERIMENTAL_IMAGE_ROTATION === 'true'
+            })
+
+        const capturedNativeBasis = orientation
+            ? getCameraOrientationBasis(
+                orientation.alpha,
+                orientation.beta,
+                orientation.gamma,
+                trackSettings.facingMode ?? camera
+            )
+            : null
+
+        const correctedImageBasis =
+            Number.isFinite(imageRotationCorrection)
+                ? rotateImageBasis(
+                    capturedNativeBasis,
+                    imageRotationCorrection
+                )
+                : null
+
+        const geographicImageBasis =
+            getGeographicOrientationBasis(
+                correctedImageBasis,
+                calibration?.northOffset
+            )
+
+        const correctedImageRoll =
+            getCameraRoll(correctedImageBasis)
+
+        const geographicImageRoll =
+            getCameraRoll(geographicImageBasis)
+
+
         const cameraProfile = getCameraProfile({
             camera: trackSettings.facingMode ?? camera,
             width: canvas.width,
@@ -281,7 +327,20 @@ export default function CameraScanner({
                 capturedAt,
                 geographicPose,
                 cameraIntrinsics,
-                imageOrientation: imageOrientationMetadata,
+
+                imageOrientation: {
+                    ...imageOrientationMetadata,
+                    rotationCorrection: imageRotationCorrection,
+                    nativeRoll: getCameraRoll(capturedNativeBasis),
+                    correctedRoll: correctedImageRoll,
+                    geographicRoll: geographicImageRoll,
+                    rotationStatus:
+                        Number.isFinite(imageRotationCorrection)
+                            ? 'experimental'
+                            : 'unavailable',
+                    imageRotationVerified: false
+                },
+
                 scanMethod: calibration?.method ?? 'manual',
 
                 orientationCheck: calibration?.method === 'guided'
@@ -771,9 +830,50 @@ export default function CameraScanner({
                                     : 'Portrait'}
                             </p>
 
+
+                            <p>
+                                Image rotation correction:{' '}
+                                {Number.isFinite(
+                                    captureMetadata.imageOrientation.rotationCorrection
+                                )
+                                    ? `${captureMetadata.imageOrientation.rotationCorrection}°`
+                                    : 'Unavailable'}
+                            </p>
+
+                            <p>
+                                Native camera roll:{' '}
+                                {Number.isFinite(
+                                    captureMetadata.imageOrientation.nativeRoll
+                                )
+                                    ? `${captureMetadata.imageOrientation.nativeRoll.toFixed(2)}°`
+                                    : 'Unavailable'}
+                            </p>
+
+                            <p>
+                                Corrected photographic roll:{' '}
+                                {Number.isFinite(
+                                    captureMetadata.imageOrientation.correctedRoll
+                                )
+                                    ? `${captureMetadata.imageOrientation.correctedRoll.toFixed(2)}°`
+                                    : 'Unavailable'}
+                            </p>
+
+                            <p>
+                                Geographic photographic roll:{' '}
+                                {Number.isFinite(
+                                    captureMetadata.imageOrientation.geographicRoll
+                                )
+                                    ? `${captureMetadata.imageOrientation.geographicRoll.toFixed(2)}°`
+                                    : 'Unavailable'}
+                            </p>
+
                             <small>
-                                Image rotation mapping · Unverified
+                                Image rotation mapping ·{' '}
+                                {captureMetadata.imageOrientation.rotationStatus === 'experimental'
+                                    ? 'Experimental · Unverified'
+                                    : 'Unavailable'}
                             </small>
+
                         </div>
                     )}
 
