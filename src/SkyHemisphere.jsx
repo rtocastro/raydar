@@ -1,5 +1,7 @@
 import { getSkyFootprint } from './skyFootprint'
 import { projectSkyPoint } from './skyProjection'
+import { useMemo } from 'react'
+import { calculateSkyCoverage } from './skyCoverage'
 
 const CENTER = 170
 const RADIUS = 130
@@ -13,6 +15,10 @@ const CARDINAL_DIRECTIONS = [
 
 
 export default function SkyHemisphere({ scans = [] }) {
+    const coverage = useMemo(
+        () => calculateSkyCoverage(scans),
+        [scans]
+    )
     const footprints = scans.map(scan => {
         const points = getSkyFootprint({
             basis: scan.imageOrientation?.geographicBasis,
@@ -167,6 +173,36 @@ export default function SkyHemisphere({ scans = [] }) {
                     Zenith · 90°
                 </text>
             </svg>
+
+
+            {coverage && (
+                <div className="sky-coverage-progress">
+                    <h4>Sky scan progress</h4>
+
+                    <strong className="sky-coverage-percentage">
+                        {coverage.coveragePercentage.toFixed(1)}%
+                    </strong>
+
+                    <p>Estimated photographed sky</p>
+
+                    <progress
+                        className="sky-coverage-bar"
+                        value={coverage.coveragePercentage}
+                        max={100}
+                        aria-label="Estimated photographed sky coverage"
+                    />
+
+                    <p>
+                        {coverage.remainingPercentage.toFixed(1)}%
+                        remaining unscanned
+                    </p>
+
+                    <small>
+                        Overlapping directions counted only once.
+                    </small>
+                </div>
+            )}
+
 
 
             <p>
