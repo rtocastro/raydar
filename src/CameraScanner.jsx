@@ -1126,6 +1126,42 @@ export default function CameraScanner({
                                     </div>
                                 )}
 
+
+                                {scan.imageFootprint && (
+                                    <details className="saved-image-footprint">
+                                        <summary>
+                                            Geographic footprint
+                                        </summary>
+
+                                        {Object.entries(scan.imageFootprint).map(
+                                            ([name, point]) => (
+                                                <div key={name}>
+                                                    <strong>{name}</strong>
+
+                                                    <p>
+                                                        Azimuth:{' '}
+                                                        {Number.isFinite(point.azimuth)
+                                                            ? `${point.azimuth.toFixed(2)}°`
+                                                            : 'Undefined'}
+                                                    </p>
+
+                                                    <p>
+                                                        Elevation:{' '}
+                                                        {Number.isFinite(point.elevation)
+                                                            ? `${point.elevation.toFixed(2)}°`
+                                                            : 'Unavailable'}
+                                                    </p>
+                                                </div>
+                                            )
+                                        )}
+
+                                        <small>
+                                            Experimental projection · Unverified
+                                        </small>
+                                    </details>
+                                )}
+
+
                                 {scan.cameraIntrinsics?.fovStatus === 'experimental' && (
                                     <div className="saved-camera-fov">
                                         <p>
