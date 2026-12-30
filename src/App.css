@@ -1128,3 +1128,58 @@ footer {
     line-height: 1.5;
     margin-top: 4px;
 }
+
+
+/* Seasonal solar coverage progress */
+
+.solar-coverage-progress {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    margin: 12px 0;
+    border: 1px solid rgba(128, 128, 128, 0.2);
+    border-radius: 12px;
+}
+
+.solar-coverage-progress h4,
+.solar-coverage-progress p {
+    margin: 0;
+}
+
+.seasonal-coverage-list {
+    display: grid;
+    gap: 16px;
+    margin: 12px 0;
+}
+
+.seasonal-coverage-item {
+    display: grid;
+    gap: 6px;
+}
+
+.seasonal-coverage-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+}
+
+.seasonal-coverage-track {
+    height: 8px;
+    background: rgba(128, 128, 128, 0.2);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.seasonal-coverage-fill {
+    height: 100%;
+    border-radius: inherit;
+    transition: width 250ms ease;
+}
+
+.solar-coverage-progress small {
+    font-size: 0.75rem;
+    opacity: 0.75;
+    line-height: 1.5;
+}

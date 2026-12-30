@@ -3,6 +3,7 @@ import { projectSkyPoint } from './skyProjection'
 import { useMemo } from 'react'
 import { calculateSkyCoverage } from './skyCoverage'
 import { getSeasonalSolarPaths } from './solarPath'
+import { calculateSeasonalSolarCoverage } from './solarCoverage'
 
 const CENTER = 170
 const RADIUS = 130
@@ -59,6 +60,16 @@ export default function SkyHemisphere({
             }
         })
     }, [latitude, longitude])
+
+
+    const solarCoverage = useMemo(
+        () => calculateSeasonalSolarCoverage(
+            solarPaths,
+            scans
+        ),
+        [solarPaths, scans]
+    )
+
 
 
     const footprints = scans.map(scan => {
@@ -249,8 +260,8 @@ export default function SkyHemisphere({
                                 className="solar-path-swatch"
                                 style={{
                                     borderTop: `3px ${path.id === 'september-equinox'
-                                            ? 'dashed'
-                                            : 'solid'
+                                        ? 'dashed'
+                                        : 'solid'
                                         } ${path.color}`
                                 }}
                             />
@@ -296,6 +307,86 @@ export default function SkyHemisphere({
                 </div>
             )}
 
+
+            {solarCoverage &&
+                solarCoverage.seasons.length > 0 && (
+                    <div className="solar-coverage-progress">
+                        <h4>Solar scan progress</h4>
+
+                        <strong className="sky-coverage-percentage">
+                            {solarCoverage.coveragePercentage !== null
+                                ? `${solarCoverage.coveragePercentage.toFixed(1)}%`
+                                : 'Unavailable'}
+                        </strong>
+
+                        <p>Estimated photographed solar positions</p>
+
+                        {solarCoverage.coveragePercentage !== null && (
+                            <>
+                                <progress
+                                    className="sky-coverage-bar"
+                                    value={solarCoverage.coveragePercentage}
+                                    max={100}
+                                    aria-label="Estimated solar path coverage"
+                                />
+
+                                <p>
+                                    {solarCoverage.remainingPercentage.toFixed(1)}%
+                                    remaining unscanned
+                                </p>
+                            </>
+                        )}
+
+                        <div className="seasonal-coverage-list">
+                            {solarCoverage.seasons.map(season => (
+                                <div
+                                    key={season.id}
+                                    className="seasonal-coverage-item"
+                                >
+                                    <div className="seasonal-coverage-heading">
+                                        <span>{season.label}</span>
+
+                                        <strong>
+                                            {season.coveragePercentage !== null
+                                                ? `${season.coveragePercentage.toFixed(1)}%`
+                                                : 'No daylight samples'}
+                                        </strong>
+                                    </div>
+
+                                    {season.coveragePercentage !== null && (
+                                        <div
+                                            className="seasonal-coverage-track"
+                                            role="progressbar"
+                                            aria-label={`${season.label} coverage`}
+                                            aria-valuenow={season.coveragePercentage}
+                                            aria-valuemin={0}
+                                            aria-valuemax={100}
+                                        >
+                                            <div
+                                                className="seasonal-coverage-fill"
+                                                style={{
+                                                    width: `${season.coveragePercentage}%`,
+                                                    backgroundColor: season.color
+                                                }}
+                                            />
+                                        </div>
+                                    )}
+
+                                    <small>
+                                        {season.coveredPoints} of {season.totalPoints}
+                                        {' '}solar positions photographed
+                                    </small>
+                                </div>
+                            ))}
+                        </div>
+
+                        <small>
+                            Based on four representative seasonal dates.
+                            Photographed directions do not indicate
+                            confirmed direct sunlight.
+                        </small>
+                    </div>
+                )}
 
 
             <p>
