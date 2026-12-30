@@ -1,4 +1,4 @@
-
+import { getSkyFootprint } from './skyFootprint'
 import { projectSkyPoint } from './skyProjection'
 
 const CENTER = 170
@@ -11,7 +11,30 @@ const CARDINAL_DIRECTIONS = [
     { label: 'W', azimuth: 270 }
 ]
 
-export default function SkyHemisphere() {
+
+export default function SkyHemisphere({ scans = [] }) {
+    const footprints = scans.map(scan => {
+        const points = getSkyFootprint({
+            basis: scan.imageOrientation?.geographicBasis,
+            horizontalFov: scan.cameraIntrinsics?.horizontalFov,
+            verticalFov: scan.cameraIntrinsics?.verticalFov,
+            centerX: CENTER,
+            centerY: CENTER,
+            radius: RADIUS
+        })
+
+        if (!points || points.length < 3) {
+            return null
+        }
+
+        return {
+            id: scan.id,
+            points: points.map(point =>
+                `${point.x},${point.y}`
+            ).join(' ')
+        }
+    }).filter(Boolean)
+
     return (
         <section className="sky-hemisphere">
             <h3>Sky coverage</h3>
@@ -31,6 +54,21 @@ export default function SkyHemisphere() {
                     stroke="#78909c"
                     strokeWidth="1.5"
                 />
+
+
+                {/* Saved photograph coverage */}
+                {footprints.map(footprint => (
+                    <polygon
+                        key={footprint.id}
+                        points={footprint.points}
+                        fill="#16a34a"
+                        fillOpacity="0.25"
+                        stroke="#15803d"
+                        strokeWidth="1.2"
+                        strokeLinejoin="round"
+                    />
+                ))}
+
 
                 {/* Elevation rings */}
                 {[30, 60].map(elevation => {
@@ -130,10 +168,17 @@ export default function SkyHemisphere() {
                 </text>
             </svg>
 
+
             <p>
-                Estimated sky coverage will appear here
-                as photographs are mapped.
+                {footprints.length} of {scans.length} saved scans
+                contribute to the estimated sky coverage.
             </p>
+
+            <p>
+                Green areas represent photographed directions,
+                not confirmed unobstructed sky.
+            </p>
+
 
             <small>
                 Experimental sky map · Unverified

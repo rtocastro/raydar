@@ -1069,7 +1069,7 @@ export default function CameraScanner({
 
             {savedScans.length > 0 && (
                 <div className="saved-scans">
-                    <SkyHemisphere />
+                    <SkyHemisphere scans={savedScans} />
                     <h4>Saved scans ({savedScans.length})</h4>
 
                     {savedScans.map(scan => (
