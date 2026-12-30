@@ -1,19 +1,17 @@
 
 import * as SunCalc from 'suncalc'
 
-const RAD_TO_DEG = 180 / Math.PI
-
-// SunCalc measures azimuth from south, positive toward west.
-// Convert it to compass bearings: 0=N, 90=E, 180=S, 270=W.
+// SunCalc 2.x returns geographic compass degrees.
+// 0=N, 90=E, 180=S, 270=W.
 function toCompassBearing(azimuth) {
-  return ((azimuth * RAD_TO_DEG + 180) % 360 + 360) % 360
+  return ((azimuth % 360) + 360) % 360
 }
 
 export function getSolarPosition(date, latitude, longitude) {
   const position = SunCalc.getPosition(date, latitude, longitude)
 
   return {
-    altitude: position.altitude * RAD_TO_DEG,
+    altitude: position.altitude,
     azimuth: toCompassBearing(position.azimuth)
   }
 }

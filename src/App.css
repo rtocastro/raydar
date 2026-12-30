@@ -1093,3 +1093,38 @@ footer {
 .sky-coverage-progress small {
     opacity: 0.75;
 }
+
+
+/* Seasonal solar path legend */
+
+.solar-path-legend {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    margin: 12px 0;
+    border: 1px solid rgba(128, 128, 128, 0.2);
+    border-radius: 12px;
+}
+
+.solar-path-legend h4 {
+    margin: 0 0 4px;
+}
+
+.solar-path-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+}
+
+.solar-path-swatch {
+    display: inline-block;
+    width: 24px;
+    flex-shrink: 0;
+}
+
+.solar-path-legend small {
+    opacity: 0.75;
+    line-height: 1.5;
+    margin-top: 4px;
+}

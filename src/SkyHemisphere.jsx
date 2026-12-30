@@ -2,6 +2,7 @@ import { getSkyFootprint } from './skyFootprint'
 import { projectSkyPoint } from './skyProjection'
 import { useMemo } from 'react'
 import { calculateSkyCoverage } from './skyCoverage'
+import { getSeasonalSolarPaths } from './solarPath'
 
 const CENTER = 170
 const RADIUS = 130
@@ -14,11 +15,52 @@ const CARDINAL_DIRECTIONS = [
 ]
 
 
-export default function SkyHemisphere({ scans = [] }) {
+export default function SkyHemisphere({
+    scans = [],
+    latitude = null,
+    longitude = null
+}) {
     const coverage = useMemo(
         () => calculateSkyCoverage(scans),
         [scans]
     )
+
+    const solarPaths = useMemo(() => {
+        if (
+            !Number.isFinite(latitude) ||
+            !Number.isFinite(longitude)
+        ) {
+            return []
+        }
+
+        const paths = getSeasonalSolarPaths({
+            latitude,
+            longitude
+        })
+
+        if (!paths) return []
+
+        return paths.map(path => {
+            const projectedPoints = path.points
+                .map(point => projectSkyPoint({
+                    azimuth: point.azimuth,
+                    elevation: point.elevation,
+                    centerX: CENTER,
+                    centerY: CENTER,
+                    radius: RADIUS
+                }))
+                .filter(Boolean)
+
+            return {
+                ...path,
+                svgPoints: projectedPoints.map(point =>
+                    `${point.x},${point.y}`
+                ).join(' ')
+            }
+        })
+    }, [latitude, longitude])
+
+
     const footprints = scans.map(scan => {
         const points = getSkyFootprint({
             basis: scan.imageOrientation?.geographicBasis,
@@ -129,6 +171,25 @@ export default function SkyHemisphere({ scans = [] }) {
                     )
                 })}
 
+                {/* Seasonal solar paths */}
+                {solarPaths.map(path => (
+                    <polyline
+                        key={path.id}
+                        points={path.svgPoints}
+                        fill="none"
+                        stroke={path.color}
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeDasharray={
+                            path.id === 'september-equinox'
+                                ? '5 4'
+                                : undefined
+                        }
+                    />
+                ))}
+
+
                 {/* Cardinal directions */}
                 {CARDINAL_DIRECTIONS.map(direction => {
                     const point = projectSkyPoint({
@@ -173,6 +234,38 @@ export default function SkyHemisphere({ scans = [] }) {
                     Zenith · 90°
                 </text>
             </svg>
+
+
+            {solarPaths.length > 0 && (
+                <div className="solar-path-legend">
+                    <h4>Seasonal solar paths</h4>
+
+                    {solarPaths.map(path => (
+                        <div
+                            key={path.id}
+                            className="solar-path-legend-item"
+                        >
+                            <span
+                                className="solar-path-swatch"
+                                style={{
+                                    borderTop: `3px ${path.id === 'september-equinox'
+                                            ? 'dashed'
+                                            : 'solid'
+                                        } ${path.color}`
+                                }}
+                            />
+
+                            <span>{path.label}</span>
+                        </div>
+                    ))}
+
+                    <small>
+                        Astronomical sun paths on representative
+                        seasonal dates. Obstructions are not included.
+                    </small>
+                </div>
+            )}
+
 
 
             {coverage && (
