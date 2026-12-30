@@ -40,6 +40,7 @@ import {
     getScreenRelativeHeading
 } from './screenOrientation'
 
+import SkyHemisphere from './SkyHemisphere'
 
 export default function CameraScanner({
     targetId,
@@ -1068,6 +1069,7 @@ export default function CameraScanner({
 
             {savedScans.length > 0 && (
                 <div className="saved-scans">
+                    <SkyHemisphere />
                     <h4>Saved scans ({savedScans.length})</h4>
 
                     {savedScans.map(scan => (
