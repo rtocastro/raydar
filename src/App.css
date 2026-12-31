@@ -1238,3 +1238,106 @@ footer {
     line-height: 1.5;
 }
 
+
+/* Intelligent scan recommendations */
+
+.scan-recommendation-panel {
+    margin: 20px 0;
+    padding: 18px;
+    border: 1px solid #16a34a;
+    border-radius: 14px;
+    background: rgba(22, 163, 74, 0.06);
+}
+
+.scan-recommendation-panel h4 {
+    margin: 0 0 10px;
+    font-size: 1.1rem;
+}
+
+.scan-recommendation-panel p {
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.scan-recommendation-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 18px 0;
+}
+
+.scan-recommendation-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 6px;
+    border-radius: 8px;
+    background: rgba(128, 128, 128, 0.08);
+    text-align: center;
+}
+
+.scan-recommendation-grid span,
+.scan-recommendation-comparison span,
+.scan-recommendation-gain span {
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+
+.scan-recommendation-grid strong {
+    font-size: 1rem;
+    text-transform: capitalize;
+    overflow-wrap: anywhere;
+}
+
+.scan-recommendation-gain {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 20px 0;
+}
+
+.scan-recommendation-gain strong {
+    font-size: 2rem;
+    color: #16a34a;
+}
+
+.scan-recommendation-comparison {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.scan-recommendation-comparison > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.scan-recommendation-comparison strong {
+    font-size: 1.5rem;
+}
+
+.scan-recommendation-track {
+    display: flex;
+    height: 12px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: rgba(128, 128, 128, 0.2);
+}
+
+.scan-recommendation-existing {
+    background: #15803d;
+}
+
+.scan-recommendation-additional {
+    background: #86c99b;
+}
+
+.scan-recommendation-panel small {
+    display: block;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    opacity: 0.75;
+}

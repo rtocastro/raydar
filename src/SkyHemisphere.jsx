@@ -78,6 +78,25 @@ export default function SkyHemisphere({
 
 
 
+    const scanRecommendations = useMemo(
+        () => recommendScans({
+            solarGaps,
+            camera: 'environment',
+            zoom: 1,
+            azimuthStep: 10,
+            elevationStep: 10,
+            maxRecommendations: 5,
+            useExperimentalProfile:
+                import.meta.env.VITE_EXPERIMENTAL_CAMERA_PROFILES === 'true'
+        }),
+        [solarGaps]
+    )
+
+    const bestRecommendation =
+        scanRecommendations?.bestRecommendation ?? null
+
+
+
     const footprints = scans.map(scan => {
         const points = getSkyFootprint({
             basis: scan.imageOrientation?.geographicBasis,
@@ -393,6 +412,122 @@ export default function SkyHemisphere({
                         </small>
                     </div>
                 )}
+
+
+{bestRecommendation && solarCoverage?.totalPoints > 0 && (
+    <div className="scan-recommendation-panel">
+
+        <h4>Recommended next scan</h4>
+
+        <p>
+            Capture the direction with the greatest
+            estimated improvement in solar coverage.
+        </p>
+
+        <div className="scan-recommendation-grid">
+
+            <div>
+                <span>Direction</span>
+                <strong>
+                    {bestRecommendation.azimuth}°
+                </strong>
+            </div>
+
+            <div>
+                <span>Elevation</span>
+                <strong>
+                    {bestRecommendation.elevation}°
+                </strong>
+            </div>
+
+            <div>
+                <span>Orientation</span>
+                <strong>
+                    {bestRecommendation.orientation}
+                </strong>
+            </div>
+
+        </div>
+
+        <div className="scan-recommendation-gain">
+            <span>Estimated additional solar positions</span>
+
+            <strong>
+                +{bestRecommendation.additionalPoints}
+            </strong>
+        </div>
+
+        <div className="scan-recommendation-comparison">
+
+            <div>
+                <span>Current coverage</span>
+                <strong>
+                    {solarCoverage.coveragePercentage.toFixed(1)}%
+                </strong>
+            </div>
+
+            <span>→</span>
+
+            <div>
+                <span>Projected coverage</span>
+                <strong>
+                    {(
+                        (
+                            solarCoverage.coveredPoints +
+                            bestRecommendation.additionalPoints
+                        ) /
+                        solarCoverage.totalPoints * 100
+                    ).toFixed(1)}%
+                </strong>
+            </div>
+
+        </div>
+
+        <div className="scan-recommendation-track">
+
+            <div
+                className="scan-recommendation-existing"
+                style={{
+                    width:
+                        `${solarCoverage.coveragePercentage}%`
+                }}
+            />
+
+            <div
+                className="scan-recommendation-additional"
+                style={{
+                    width: `${
+                        bestRecommendation.additionalPoints /
+                        solarCoverage.totalPoints * 100
+                    }%`
+                }}
+            />
+
+        </div>
+
+        <p>
+            Estimated improvement: +
+            {(
+                bestRecommendation.additionalPoints /
+                solarCoverage.totalPoints * 100
+            ).toFixed(1)}
+            {' '}percentage points
+        </p>
+
+        <p>
+            {scanRecommendations.evaluatedCandidates}
+            {' '}simulated photographs evaluated.
+        </p>
+
+        <small>
+            Experimental estimate using the rear camera
+            at 1× zoom. Coverage represents photographed
+            solar positions, not confirmed direct sunlight.
+        </small>
+
+    </div>
+)}
+
 
 
             {solarGaps && solarGaps.regionCount > 0 && (
