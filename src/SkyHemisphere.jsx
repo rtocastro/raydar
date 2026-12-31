@@ -5,6 +5,7 @@ import { calculateSkyCoverage } from './skyCoverage'
 import { getSeasonalSolarPaths } from './solarPath'
 import { calculateSeasonalSolarCoverage } from './solarCoverage'
 import { identifySolarGaps } from './solarGaps'
+import { recommendScans } from './scanRecommendations.js'
 
 const CENTER = 170
 const RADIUS = 130
