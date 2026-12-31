@@ -1183,3 +1183,58 @@ footer {
     opacity: 0.75;
     line-height: 1.5;
 }
+
+
+/* Solar gap diagnostic panel */
+
+.solar-gap-panel {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    margin: 12px 0;
+    border: 1px solid rgba(128, 128, 128, 0.2);
+    border-radius: 12px;
+}
+
+.solar-gap-panel h4,
+.solar-gap-panel p {
+    margin: 0;
+}
+
+.solar-gap-list {
+    display: grid;
+    gap: 12px;
+    max-height: 380px;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.solar-gap-item {
+    display: grid;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 8px;
+    background: rgba(128, 128, 128, 0.07);
+    text-align: left;
+}
+
+.solar-gap-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+}
+
+.solar-gap-fill {
+    height: 100%;
+    background: #d97706;
+    border-radius: inherit;
+}
+
+.solar-gap-panel small {
+    font-size: 0.75rem;
+    opacity: 0.75;
+    line-height: 1.5;
+}
+

@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { calculateSkyCoverage } from './skyCoverage'
 import { getSeasonalSolarPaths } from './solarPath'
 import { calculateSeasonalSolarCoverage } from './solarCoverage'
+import { identifySolarGaps } from './solarGaps'
 
 const CENTER = 170
 const RADIUS = 130
@@ -68,6 +69,11 @@ export default function SkyHemisphere({
             scans
         ),
         [solarPaths, scans]
+    )
+
+    const solarGaps = useMemo(
+        () => identifySolarGaps(solarCoverage),
+        [solarCoverage]
     )
 
 
@@ -387,6 +393,66 @@ export default function SkyHemisphere({
                         </small>
                     </div>
                 )}
+
+
+            {solarGaps && solarGaps.regionCount > 0 && (
+                <div className="solar-gap-panel">
+                    <h4>Missing solar directions</h4>
+
+                    <p>
+                        {solarGaps.totalUncoveredPoints} unphotographed
+                        solar positions across {solarGaps.regionCount}
+                        {' '}sky regions.
+                    </p>
+
+                    <div className="solar-gap-list">
+                        {solarGaps.regions.map((region, index) => (
+                            <div
+                                key={region.id}
+                                className="solar-gap-item"
+                            >
+                                <div className="solar-gap-heading">
+                                    <strong>
+                                        #{index + 1} {region.direction}
+                                        {' · '}
+                                        {region.elevationBand} elevation
+                                    </strong>
+
+                                    <span>
+                                        {region.uncoveredPoints}
+                                    </span>
+                                </div>
+
+                                <div className="seasonal-coverage-track">
+                                    <div
+                                        className="solar-gap-fill"
+                                        style={{
+                                            width: `${region.gapPercentage}%`
+                                        }}
+                                    />
+                                </div>
+
+                                <small>
+                                    Azimuth: {region.centerAzimuth}°
+                                    {' · '}
+                                    Elevation: {region.centerElevation}°
+                                </small>
+
+                                <small>
+                                    {region.gapPercentage.toFixed(1)}%
+                                    of missing solar positions
+                                </small>
+                            </div>
+                        ))}
+                    </div>
+
+                    <small>
+                        Experimental gap analysis.
+                        Region centers are not optimized
+                        camera recommendations.
+                    </small>
+                </div>
+            )}
 
 
             <p>
