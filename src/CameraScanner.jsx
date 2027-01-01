@@ -41,6 +41,7 @@ import {
 } from './screenOrientation'
 
 import SkyHemisphere from './SkyHemisphere'
+import useScanPlanning from './useScanPlanning'
 
 export default function CameraScanner({
     targetId,
@@ -64,6 +65,12 @@ export default function CameraScanner({
     const [calibration, setCalibration] = useState(null)
     const [orientationInterrupted, setOrientationInterrupted] = useState(false)
     const [showDiagnostics, setShowDiagnostics] = useState(false)
+
+    const scanPlanning = useScanPlanning({
+        scans: savedScans,
+        latitude: location?.latitude ?? null,
+        longitude: location?.longitude ?? null
+    })
 
     useEffect(() => {
         return () => {
@@ -614,15 +621,15 @@ export default function CameraScanner({
                         : 'Unavailable'}
                 </p>
 
-                <p>
-                    Geographic elevation:{' '}
-                    {Number.isFinite(geographicAngles?.elevation)
-                        ? `${geographicAngles.elevation.toFixed(2)}°`
-                        : 'Unavailable'}
+<p>
+    Geographic elevation:{' '}
+    {Number.isFinite(geographicAngles?.elevation)
+        ? `${geographicAngles.elevation.toFixed(2)}°`
+        : 'Unavailable'}
+</p>
 
-
-                    <p>
-                        Native camera basis:{' '}
+<p>
+    Native camera basis:{' '}
                         {nativeCameraBasis
                             ? 'Available'
                             : 'Unavailable'}
@@ -654,7 +661,7 @@ export default function CameraScanner({
                         Browser image rotation correction pending.
                     </small>
 
-                </p>
+                
 
                 <small>
                     Experimental WMM2025 heading correction.
@@ -1072,8 +1079,7 @@ export default function CameraScanner({
 
                     <SkyHemisphere
                         scans={savedScans}
-                        latitude={location?.latitude ?? null}
-                        longitude={location?.longitude ?? null}
+                        planning={scanPlanning}
                     />
 
                     <h4>Saved scans ({savedScans.length})</h4>
