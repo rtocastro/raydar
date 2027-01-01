@@ -65,6 +65,7 @@ export default function CameraScanner({
     const [calibration, setCalibration] = useState(null)
     const [orientationInterrupted, setOrientationInterrupted] = useState(false)
     const [showDiagnostics, setShowDiagnostics] = useState(false)
+    const [liveVideoDimensions, setLiveVideoDimensions] = useState(null)
 
     const scanPlanning = useScanPlanning({
         scans: savedScans,
@@ -397,6 +398,70 @@ export default function CameraScanner({
 
 
 
+    useEffect(() => {
+        const video = videoRef.current
+
+        if (!active || !video) {
+            setLiveVideoDimensions(null)
+            return
+        }
+
+        function updateVideoDimensions() {
+            const width = video.videoWidth
+            const height = video.videoHeight
+
+            if (width <= 0 || height <= 0) {
+                setLiveVideoDimensions(null)
+                return
+            }
+
+            setLiveVideoDimensions(previous => {
+                if (
+                    previous?.width === width &&
+                    previous?.height === height
+                ) {
+                    return previous
+                }
+
+                return {
+                    width,
+                    height,
+                    aspectRatio: width / height,
+                    orientation:
+                        width > height
+                            ? 'landscape'
+                            : height > width
+                                ? 'portrait'
+                                : 'unknown'
+                }
+            })
+        }
+
+        video.addEventListener(
+            'loadedmetadata',
+            updateVideoDimensions
+        )
+
+        video.addEventListener(
+            'resize',
+            updateVideoDimensions
+        )
+
+        updateVideoDimensions()
+
+        return () => {
+            video.removeEventListener(
+                'loadedmetadata',
+                updateVideoDimensions
+            )
+
+            video.removeEventListener(
+                'resize',
+                updateVideoDimensions
+            )
+        }
+    }, [active, camera])
+
 
 
     const magneticDeclination = useMemo(
@@ -480,6 +545,66 @@ export default function CameraScanner({
 
     const geographicCameraRoll =
         getCameraRoll(geographicCameraBasis)
+
+
+    const liveTrackSettings = active
+        ? streamRef.current?.getVideoTracks()[0]?.getSettings?.() ?? {}
+        : {}
+
+    const liveScreenAngle = getScreenOrientationAngle()
+
+    const liveImageRotationCorrection =
+        active && liveVideoDimensions
+            ? getExperimentalImageRotation({
+                camera: liveTrackSettings.facingMode ?? camera,
+                screenAngle: liveScreenAngle,
+                imageWidth: liveVideoDimensions.width,
+                imageHeight: liveVideoDimensions.height,
+                useExperimentalMapping:
+                    import.meta.env.VITE_EXPERIMENTAL_IMAGE_ROTATION === 'true'
+            })
+            : null
+
+
+    const liveNativeImageBasis =
+        active && orientation
+            ? getCameraOrientationBasis(
+                orientation.alpha,
+                orientation.beta,
+                orientation.gamma,
+                liveTrackSettings.facingMode ?? camera
+            )
+            : null
+
+    const liveCorrectedImageBasis =
+        liveNativeImageBasis &&
+            Number.isFinite(liveImageRotationCorrection)
+            ? rotateImageBasis(
+                liveNativeImageBasis,
+                liveImageRotationCorrection
+            )
+            : null
+
+    const liveGeographicImageBasis =
+        liveCorrectedImageBasis &&
+            Number.isFinite(calibration?.northOffset)
+            ? getGeographicOrientationBasis(
+                liveCorrectedImageBasis,
+                calibration.northOffset
+            )
+            : null
+
+
+    const liveCorrectedImageRoll =
+        liveCorrectedImageBasis
+            ? getCameraRoll(liveCorrectedImageBasis)
+            : null
+
+    const liveGeographicImageRoll =
+        liveGeographicImageBasis
+            ? getCameraRoll(liveGeographicImageBasis)
+            : null
+
 
 
     return (
@@ -578,6 +703,82 @@ export default function CameraScanner({
                         ?? 'Unavailable'}
                 </p>
 
+
+                <p>
+                    Live image resolution:{' '}
+                    {liveVideoDimensions
+                        ? `${liveVideoDimensions.width} × ${liveVideoDimensions.height}`
+                        : 'Unavailable'}
+                </p>
+
+                <p>
+                    Live image orientation:{' '}
+                    {liveVideoDimensions?.orientation ?? 'Unavailable'}
+                </p>
+
+                <p>
+                    Live image aspect ratio:{' '}
+                    {liveVideoDimensions?.aspectRatio.toFixed(3)
+                        ?? 'Unavailable'}
+                </p>
+
+
+                <p>
+                    Live image rotation correction:{' '}
+                    {Number.isFinite(liveImageRotationCorrection)
+                        ? `${liveImageRotationCorrection}°`
+                        : 'Unavailable'}
+                </p>
+
+
+                <p>
+                    Live native image basis:{' '}
+                    {liveNativeImageBasis
+                        ? 'Available'
+                        : 'Unavailable'}
+                </p>
+
+                <p>
+                    Live corrected image basis:{' '}
+                    {liveCorrectedImageBasis
+                        ? 'Available'
+                        : 'Unavailable'}
+                </p>
+
+                <p>
+                    Live geographic image basis:{' '}
+                    {liveGeographicImageBasis
+                        ? 'Available'
+                        : 'Unavailable'}
+                </p>
+
+
+                <p>
+                    Live corrected photographic roll:{' '}
+                    {Number.isFinite(liveCorrectedImageRoll)
+                        ? `${liveCorrectedImageRoll.toFixed(2)}°`
+                        : 'Unavailable'}
+                </p>
+
+                <p>
+                    Live geographic photographic roll:{' '}
+                    {Number.isFinite(liveGeographicImageRoll)
+                        ? `${liveGeographicImageRoll.toFixed(2)}°`
+                        : 'Unavailable'}
+                </p>
+
+                <small>
+                    Live photographic orientation · Experimental · Unverified
+                </small>
+
+
+
+                <small>
+                    Live image rotation mapping · Experimental · Unverified
+                </small>
+
+
+
                 <p>
                     Magnetic declination:{' '}
                     {magneticDeclination !== null
@@ -621,47 +822,47 @@ export default function CameraScanner({
                         : 'Unavailable'}
                 </p>
 
-<p>
-    Geographic elevation:{' '}
-    {Number.isFinite(geographicAngles?.elevation)
-        ? `${geographicAngles.elevation.toFixed(2)}°`
-        : 'Unavailable'}
-</p>
+                <p>
+                    Geographic elevation:{' '}
+                    {Number.isFinite(geographicAngles?.elevation)
+                        ? `${geographicAngles.elevation.toFixed(2)}°`
+                        : 'Unavailable'}
+                </p>
 
-<p>
-    Native camera basis:{' '}
-                        {nativeCameraBasis
-                            ? 'Available'
-                            : 'Unavailable'}
-                    </p>
+                <p>
+                    Native camera basis:{' '}
+                    {nativeCameraBasis
+                        ? 'Available'
+                        : 'Unavailable'}
+                </p>
 
-                    <p>
-                        Geographic camera basis:{' '}
-                        {geographicCameraBasis
-                            ? 'Available'
-                            : 'Unavailable'}
-                    </p>
+                <p>
+                    Geographic camera basis:{' '}
+                    {geographicCameraBasis
+                        ? 'Available'
+                        : 'Unavailable'}
+                </p>
 
-                    <p>
-                        Native camera roll:{' '}
-                        {Number.isFinite(nativeCameraRoll)
-                            ? `${nativeCameraRoll.toFixed(2)}°`
-                            : 'Unavailable'}
-                    </p>
+                <p>
+                    Native camera roll:{' '}
+                    {Number.isFinite(nativeCameraRoll)
+                        ? `${nativeCameraRoll.toFixed(2)}°`
+                        : 'Unavailable'}
+                </p>
 
-                    <p>
-                        Geographic native-axis roll:{' '}
-                        {Number.isFinite(geographicCameraRoll)
-                            ? `${geographicCameraRoll.toFixed(2)}°`
-                            : 'Unavailable'}
-                    </p>
+                <p>
+                    Geographic native-axis roll:{' '}
+                    {Number.isFinite(geographicCameraRoll)
+                        ? `${geographicCameraRoll.toFixed(2)}°`
+                        : 'Unavailable'}
+                </p>
 
-                    <small>
-                        Native-axis roll only.
-                        Browser image rotation correction pending.
-                    </small>
+                <small>
+                    Native-axis roll only.
+                    Browser image rotation correction pending.
+                </small>
 
-                
+
 
                 <small>
                     Experimental WMM2025 heading correction.
